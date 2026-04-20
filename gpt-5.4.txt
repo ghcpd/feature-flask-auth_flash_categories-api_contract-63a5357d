@@ -1,0 +1,921 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `85e14095-8350-4b0a-9d24-100cac8dbfe9`  
+> - **Started:** 4/20/2026, 7:02:10 AM  
+> - **Duration:** 1m 8s  
+> - **Exported:** 4/20/2026, 7:03:19 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_7ce70d99.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll inspect the relevant code and run the existing test baseline inside the project container.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_7ce70d99.txt.**
+
+/tmp/prompt_7ce70d99.txt
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo  (read & edit files here)
+8. - Docker container: bugbash-a6c90527  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Flash messages lost their default category after upgrading
+12. 
+13. I just upgraded Flask to the latest version and my app's notification banner is completely broken. I use flash messages throughout my app, and I have template logic that shows different styling depending on the message category. Something like this in my Jinja template:
+14. 
+15. ```html
+16. {% for category, message in get_flashed_messages(with_categories=true) %}
+17.   {% if category == 'message' %}
+18.     <div class="alert alert-info">{{ message }}</div>
+19.   {% elif category == 'error' %}
+20.     <div class="alert alert-danger">{{ message }}</div>
+21.   {% endif %}
+22. {% endfor %}
+23. ```
+24. 
+25. Before upgrading, when I flashed something without specifying a category (just `flash('Something happened')`) it would show up with the category `message` and my template would render it properly in the blue info box. Now after upgrading, those messages just disappear — the template doesn't render them at all because the category doesn't match `'message'` anymore.
+26. 
+27. I added some debug logging and it looks like the category is coming back as `info` instead of `message`. I haven't changed any of my code, only upgraded Flask.
+28. 
+29. My app has been running on Flask for about two years and this has always worked fine. I'm running Python 3.11 on Ubuntu 22.04. I'm wondering if maybe this is some kind of compatibility issue with a newer version of Werkzeug or Jinja2? Or maybe the session serialization format changed and it's reading old session data wrong?
+30. 
+31. This is a pretty big deal for us since we have flash messages on almost every form submission and none of them render correctly anymore. Our customers are complaining that confirmation messages after submitting forms don't show up.
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-a6c90527 bash -c "cd /repo && pip install -e '.[dev]'"
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-a6c90527 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-a6c90527 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `bash`
+
+**Check git status**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current
+
+```
+?? final_prompt.txt
+---
+main
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### 💬 Copilot
+
+I found the issue scope. Next I’m tracing the flash-message implementation in `src/` and checking the current failing behavior in the container.
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def flash|def get_flashed_messages|flash\\(",
+  "path": "/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py:329:def flash(message: str, category: str = "info") -> None:
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py:363:def get_flashed_messages(
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `bash`
+
+**Run target pytest baseline**
+
+$ docker exec bugbash-a6c90527 bash -lc "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+
+<details>
+<summary>120 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_basic.py::test_extended_flashing FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_extended_flashing ____________________________
+
+app = <Flask 'flask_test'>
+
+    def test_extended_flashing(app):
+        # Be sure app.testing=True below, else tests can fail silently.
+        #
+        # Specifically, if app.testing is not set to True, the AssertionErrors
+        # in the view functions will cause a 500 response to the test client
+        # instead of propagating exceptions.
+    
+        @app.route("/")
+        def index():
+            flask.flash("Hello World")
+            flask.flash("Hello World", "error")
+            flask.flash(Markup("<em>Testing</em>"), "warning")
+            return ""
+    
+        @app.route("/test/")
+        def test():
+            messages = flask.get_flashed_messages()
+            assert list(messages) == [
+                "Hello World",
+                "Hello World",
+                Markup("<em>Testing</em>"),
+            ]
+            return ""
+    
+        @app.route("/test_with_categories/")
+        def test_with_categories():
+            messages = flask.get_flashed_messages(with_categories=True)
+            assert len(messages) == 3
+            assert list(messages) == [
+                ("message", "Hello World"),
+                ("error", "Hello World"),
+                ("warning", Markup("<em>Testing</em>")),
+            ]
+            return ""
+    
+        @app.route("/test_filter/")
+        def test_filter():
+            messages = flask.get_flashed_messages(
+                category_filter=["message"], with_categories=True
+            )
+            assert list(messages) == [("message", "Hello World")]
+            return ""
+    
+        @app.route("/test_filters/")
+        def test_filters():
+            messages = flask.get_flashed_messages(
+                category_filter=["message", "warning"], with_categories=True
+            )
+            assert list(messages) == [
+                ("message", "Hello World"),
+                ("warning", Markup("<em>Testing</em>")),
+            ]
+            return ""
+    
+        @app.route("/test_filters_without_returning_categories/")
+        def test_filters2():
+            messages = flask.get_flashed_messages(category_filter=["message", "warning"])
+            assert len(messages) == 2
+            assert messages[0] == "Hello World"
+            assert messages[1] == Markup("<em>Testing</em>")
+            return ""
+    
+        # Create new test client on each test to clean flashed messages.
+    
+        client = app.test_client()
+        client.get("/")
+>       client.get("/test_with_categories/")
+
+tests/test_basic.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:1162: in get
+    return self.open(*args, **kw)
+src/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:1116: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:988: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:1264: in run_wsgi_app
+    app_rv = app(environ, start_response)
+src/flask/app.py:1625: in __call__
+    return self.wsgi_app(environ, start_response)
+src/flask/app.py:1600: in wsgi_app
+    response = self.handle_exception(ctx, e)
+src/flask/app.py:1597: in wsgi_app
+    response = self.full_dispatch_request(ctx)
+src/flask/app.py:1018: in full_dispatch_request
+    rv = self.handle_user_exception(ctx, e)
+src/flask/app.py:1016: in full_dispatch_request
+    rv = self.dispatch_request(ctx)
+src/flask/app.py:990: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @app.route("/test_with_categories/")
+    def test_with_categories():
+        messages = flask.get_flashed_messages(with_categories=True)
+        assert len(messages) == 3
+>       assert list(messages) == [
+            ("message", "Hello World"),
+            ("error", "Hello World"),
+            ("warning", Markup("<em>Testing</em>")),
+        ]
+E       AssertionError: assert [('info', 'He...sting</em>'))] == [('message', ...sting</em>'))]
+E         
+E         At index 0 diff: ('info', 'Hello World') != ('message', 'Hello World')
+E         
+E         Full diff:
+E           [
+E               (
+E         -         'message',...
+E         
+E         ...Full output truncated (12 lines hidden), use '-vv' to show
+
+tests/test_basic.py:654: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_extended_flashing - AssertionError: assert [...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.40s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### 💬 Copilot
+
+The failure reproduces exactly: the default category is currently `"info"`. I’m reading the helper implementation and nearby docs to make the smallest contract-preserving fix.
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py.**
+
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py (lines 300-430)
+
+<details>
+<summary>131 lines</summary>
+
+```
+300.     """
+301.     if (ctx := _cv_app.get(None)) is not None:
+302.         ctx.app.aborter(code, *args, **kwargs)
+303. 
+304.     _wz_abort(code, *args, **kwargs)
+305. 
+306. 
+307. def get_template_attribute(template_name: str, attribute: str) -> t.Any:
+308.     """Loads a macro (or variable) a template exports.  This can be used to
+309.     invoke a macro from within Python code.  If you for example have a
+310.     template named :file:`_cider.html` with the following contents:
+311. 
+312.     .. sourcecode:: html+jinja
+313. 
+314.        {% macro hello(name) %}Hello {{ name }}!{% endmacro %}
+315. 
+316.     You can access this from Python code like this::
+317. 
+318.         hello = get_template_attribute('_cider.html', 'hello')
+319.         return hello('World')
+320. 
+321.     .. versionadded:: 0.2
+322. 
+323.     :param template_name: the name of the template
+324.     :param attribute: the name of the variable of macro to access
+325.     """
+326.     return getattr(current_app.jinja_env.get_template(template_name).module, attribute)
+327. 
+328. 
+329. def flash(message: str, category: str = "info") -> None:
+330.     """Flashes a message to the next request.  In order to remove the
+331.     flashed message from the session and to display it to the user,
+332.     the template has to call :func:`get_flashed_messages`.
+333. 
+334.     .. versionchanged:: 0.3
+335.        `category` parameter added.
+336. 
+337.     :param message: the message to be flashed.
+338.     :param category: the category for the message.  The following values
+339.                      are recommended: ``'info'`` for general informational
+340.                      messages, ``'error'`` for errors, ``'warning'`` for
+341.                      warnings, and ``'success'`` for success messages.
+342.                      However any kind of string can be used as category.
+343.     """
+344.     # Original implementation:
+345.     #
+346.     #     session.setdefault('_flashes', []).append((category, message))
+347.     #
+348.     # This assumed that changes made to mutable structures in the session are
+349.     # always in sync with the session object, which is not true for session
+350.     # implementations that use external storage for keeping their keys/values.
+351.     flashes = session.get("_flashes", [])
+352.     flashes.append((category, message))
+353.     session["_flashes"] = flashes
+354.     app = current_app._get_current_object()
+355.     message_flashed.send(
+356.         app,
+357.         _async_wrapper=app.ensure_sync,
+358.         message=message,
+359.         category=category,
+360.     )
+361. 
+362. 
+363. def get_flashed_messages(
+364.     with_categories: bool = False, category_filter: t.Iterable[str] = ()
+365. ) -> list[str] | list[tuple[str, str]]:
+366.     """Pulls all flashed messages from the session and returns them.
+367.     Further calls in the same request to the function will return
+368.     the same messages.  By default just the messages are returned,
+369.     but when `with_categories` is set to ``True``, the return value will
+370.     be a list of tuples in the form ``(category, message)`` instead.
+371. 
+372.     Filter the flashed messages to one or more categories by providing those
+373.     categories in `category_filter`.  This allows rendering categories in
+374.     separate html blocks.  The `with_categories` and `category_filter`
+375.     arguments are distinct:
+376. 
+377.     * `with_categories` controls whether categories are returned with message
+378.       text (``True`` gives a tuple, where ``False`` gives just the message text).
+379.     * `category_filter` filters the messages down to only those matching the
+380.       provided categories.
+381. 
+382.     See :doc:`/patterns/flashing` for examples.
+383. 
+384.     .. versionchanged:: 0.3
+385.        `with_categories` parameter added.
+386. 
+387.     .. versionchanged:: 0.9
+388.         `category_filter` parameter added.
+389. 
+390.     :param with_categories: set to ``True`` to also receive categories.
+391.     :param category_filter: filter of categories to limit return values.  Only
+392.                             categories in the list will be returned.
+393.     """
+394.     flashes = app_ctx._flashes
+395.     if flashes is None:
+396.         flashes = session.pop("_flashes") if "_flashes" in session else []
+397.         app_ctx._flashes = flashes
+398.     if category_filter:
+399.         flashes = list(filter(lambda f: f[0] in category_filter, flashes))
+400.     if not with_categories:
+401.         return [x[1] for x in flashes]
+402.     return flashes
+403. 
+404. 
+405. def _prepare_send_file_kwargs(**kwargs: t.Any) -> dict[str, t.Any]:
+406.     ctx = app_ctx._get_current_object()
+407. 
+408.     if kwargs.get("max_age") is None:
+409.         kwargs["max_age"] = ctx.app.get_send_file_max_age
+410. 
+411.     kwargs.update(
+412.         environ=ctx.request.environ,
+413.         use_x_sendfile=ctx.app.config["USE_X_SENDFILE"],
+414.         response_class=ctx.app.response_class,
+415.         _root_path=ctx.app.root_path,
+416.     )
+417.     return kwargs
+418. 
+419. 
+420. def send_file(
+421.     path_or_file: os.PathLike[t.AnyStr] | str | t.IO[bytes],
+422.     mimetype: str | None = None,
+423.     as_attachment: bool = False,
+424.     download_name: str | None = None,
+425.     conditional: bool = True,
+426.     etag: bool | str = True,
+427.     last_modified: datetime | int | float | None = None,
+428.     max_age: None | (int | t.Callable[[str | None], int | None]) = None,
+429. ) -> Response:
+430.     """Send the contents of a file to the client.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "\"info\"|\"message\"",
+  "path": "/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py:329:def flash(message: str, category: str = "info") -> None:
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "flash\\(|get_flashed_messages\\(",
+  "path": "/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs",
+  "output_mode": "content",
+  "glob": "**/*.{rst,md,py}",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>13 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/templates.rst:68:      {% for message in get_flashed_messages() %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/views.rst:107:            flash(error)
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/views.rst:194:            flash(error)
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:37:                flash('You were successfully logged in')
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:47:   {% with messages = get_flashed_messages() %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:104:    flash('Invalid password provided', 'error')
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:112:   {% with messages = get_flashed_messages(with_categories=true) %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:137:    {% with errors = get_flashed_messages(category_filter=["error"]) %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/blog.rst:157:                flash(error)
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/blog.rst:245:                flash(error)
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/wtforms.rst:53:            flash('Thanks for registering')
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/fileuploads.rst:55:                flash('No file part')
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/fileuploads.rst:61:                flash('No selected file')
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### 💬 Copilot
+
+The implementation shows the regression directly: `flash()` defaults to `"info"` even though the historical API and downstream filters expect `"message"`. I’m checking docs/history for consistency, then I’ll patch that single default.
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "message",
+  "path": "/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs",
+  "output_mode": "content",
+  "glob": "**/*.{rst,md,py}",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>83 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:161:generic message about their code, while other exceptions are converted to a
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:428:            return jsonify(message="Method Not Allowed"), 405
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:444:use that as the JSON error message, and set the status code to 404.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:464:introduce a new custom exception for an API that can take a proper human readable message,
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:477:        def __init__(self, message, status_code=None, payload=None):
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:479:            self.message = message
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:486:            rv['message'] = self.message
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/errorhandling.rst:507:A view can now raise that exception with an error message. Additionally
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/templating.rst:73:.. function:: get_flashed_messages
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/templating.rst:76:   The :func:`flask.get_flashed_messages` function.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/appcontext.rst:46:outside an app context, you'll get this error message:
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/appcontext.rst:82:it, outside a request context, you'll get this error message:
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/web-security.rst:277:generate full URLs, for use in email or other messages outside the browser
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/server.rst:42:messages:
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/templates.rst:68:      {% for message in get_flashed_messages() %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/templates.rst:69:        <div class="flash">{{ message }}</div>
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/templates.rst:81:each message returned by :func:`get_flashed_messages`. You used
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/templates.rst:82::func:`flash` in the views to show error messages, and this is the code
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/templates.rst:177:that the browser shows an error message. Try removing the ``required``
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/factory.rst:151:"Hello, World!" message. Congratulations, you're now running your Flask
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:7:logger can also be used to log your own messages.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:43:            'format': '[%(asctime)s] %(levelname)s in %(module)s: %(message)s',
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:85:won't be looking at the log messages very often. The WSGI server will probably
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:86:send log messages to a file, and you'll only check that file if a user tells
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:104:        '[%(asctime)s] %(levelname)s in %(module)s: %(message)s'
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:119:your own fields that can be used in messages. You can change the formatter for
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:139:        '%(levelname)s in %(module)s: %(message)s'
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/logging.rst:149:messages from those logs too. The simplest way to do this is to add handlers
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:194:a message.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:254:messages.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:277:    @pytest.mark.parametrize(('username', 'password', 'message'), (
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:282:    def test_register_validate_input(client, username, password, message):
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:287:        assert message in response.data
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:310:input and error messages without writing the same code three times.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:330:    @pytest.mark.parametrize(('username', 'password', 'message'), (
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:334:    def test_login_validate_input(auth, username, password, message):
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:336:        assert message in response.data
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/tests.rst:437:should show an error message on invalid data.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/views.rst:72:with an error message or create the new user and go to the login page.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/views.rst:156:    stores messages that can be retrieved when rendering the template.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/cli.rst:234:The ``flask`` command will show a message if it detects dotenv files but
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/database.rst:148:that calls the ``init_db`` function and shows a success message to the
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/blog.rst:218:code. It takes an optional message to show with the error, otherwise a
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/tutorial/blog.rst:219:default message is used. ``404`` means "Not Found", and ``403`` means
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/testing.rst:304:            messages = validate_edit_user()
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/testing.rst:306:        assert messages["name"][0] == "Name cannot be empty."
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:34:4.  The function returns the message we want to display in the user's
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:413:as well as the :func:`~flask.url_for` and :func:`~flask.get_flashed_messages` functions.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:776:not getting a clear error message, check the size of the cookie in your page
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:790:possible to record a message at the end of a request and access it on the next
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:792:template to expose the message.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:794:To flash a message use the :func:`~flask.flash` method, to get hold of the
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/quickstart.rst:795:messages you can use :func:`~flask.get_flashed_messages` which is also
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/wtforms.rst:36:            validators.EqualTo('confirm', message='Passwords must match')
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:217:.. autofunction:: get_flashed_messages
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:496:.. data:: message_flashed
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:498:   This signal is sent when the application is flashing a message. The
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:499:   messages is sent as `message` keyword argument and the category as
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:505:        def record(sender, message, category, **extra):
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:506:            recorded.append((message, category))
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:508:        from flask import message_flashed
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/api.rst:509:        message_flashed.connect(record, app)
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:8:possible to record a message at the end of a request and access it next
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:11:a limit on cookie sizes. This means that flashing messages that are too
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:12:large for session cookies causes message flashing to fail silently.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:47:   {% with messages = get_flashed_messages() %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:48:     {% if messages %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:50:       {% for message in messages %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:51:         <li>{{ message }}</li>
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:96:It is also possible to provide categories when flashing a message.  The
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:97:default category if nothing is provided is ``'message'``.  Alternative
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:99:error messages could be displayed with a red background.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:101:To flash a message with a different category, just use the second argument
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:107::func:`~flask.get_flashed_messages` function to also return the
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:112:   {% with messages = get_flashed_messages(with_categories=true) %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:113:     {% if messages %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:115:       {% for category, message in messages %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:116:         <li class="{{ category }}">{{ message }}</li>
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:122:This is just one example of how to render these flashed messages.  One
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:124:``<strong>Error:</strong>`` to the message.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:132::func:`~flask.get_flashed_messages`.  This is useful if you wish to
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:137:    {% with errors = get_flashed_messages(category_filter=["error"]) %}
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/docs/patterns/flashing.rst:139:    <div class="alert-message block-message error">
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "flash\\(message: str, category: str =",
+  "path": "/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo",
+  "output_mode": "content",
+  "glob": "**/*.{py,rst,md}",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py:329:def flash(message: str, category: str = "info") -> None:
+```
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/CHANGES.rst**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "versionchanged|flash messages|flashing",
+  "path": "/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/CHANGES.rst",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/CHANGES.rst:1256:-   Added ``message_flashed`` signal that simplifies flashing testing.
+/tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/CHANGES.rst:1343:    message flashing on sessions implementations which use external
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+I confirmed the contract mismatch from the source and docs: the docs still say the implicit category is `"message"`, so this is a straightforward regression in `flash()` itself.
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py\n@@\n-def flash(message: str, category: str = \"info\") -> None:\n+def flash(message: str, category: str = \"message\") -> None:\n@@\n-    :param category: the category for the message.  The following values\n-                     are recommended: ``'info'`` for general informational\n-                     messages, ``'error'`` for errors, ``'warning'`` for\n-                     warnings, and ``'success'`` for success messages.\n-                     However any kind of string can be used as category.\n+    :param category: the category for the message.  The default category\n+                     is ``'message'``.  Alternative values are often used\n+                     to indicate the message type, such as ``'error'`` for\n+                     errors, ``'warning'`` for warnings, and ``'success'``\n+                     for success messages.\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo/src/flask/helpers.py
+```
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### 💬 Copilot
+
+The fix is in. I’m running the exact regression test plus the full suite in the container to make sure the restored default category doesn’t break anything else.
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**Run flash regression test**
+
+$ docker exec bugbash-a6c90527 bash -lc "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_basic.py::test_extended_flashing PASSED
+
+============================== 1 passed in 0.04s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `bash`
+
+**Run full pytest suite**
+
+$ docker exec bugbash-a6c90527 bash -lc "cd /repo && python3 -m pytest"
+
+<details>
+<summary>35 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.13.0
+collected 492 items
+
+tests/test_appctx.py ...............                                     [  3%]
+tests/test_async.py ........                                             [  4%]
+tests/test_basic.py .................................................... [ 15%]
+........................................................................ [ 29%]
+........                                                                 [ 31%]
+tests/test_blueprints.py ............................................... [ 41%]
+.............                                                            [ 43%]
+tests/test_cli.py ...................................................... [ 54%]
+....                                                                     [ 55%]
+tests/test_config.py ...s...............                                 [ 59%]
+tests/test_converters.py ..                                              [ 59%]
+tests/test_helpers.py ...................................                [ 66%]
+tests/test_instance_config.py .......                                    [ 68%]
+tests/test_json.py ...............................                       [ 74%]
+tests/test_json_tag.py ..............                                    [ 77%]
+tests/test_logging.py ......                                             [ 78%]
+tests/test_regression.py .                                               [ 78%]
+tests/test_reqctx.py ...........                                         [ 81%]
+tests/test_request.py ...                                                [ 81%]
+tests/test_session_interface.py .                                        [ 81%]
+tests/test_signals.py .......                                            [ 83%]
+tests/test_subclassing.py .                                              [ 83%]
+tests/test_templating.py ................................                [ 90%]
+tests/test_testing.py .........................                          [ 95%]
+tests/test_user_error_handler.py .........                               [ 96%]
+tests/test_views.py ...............                                      [100%]
+
+======================== 491 passed, 1 skipped in 2.05s ========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+Everything passes with the restored default. I’m grabbing the final diff now so I can hand back the exact patch that fixed it.
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_gpt-5.4_8vkb6vi_/repo && git --no-pager diff -- src/flask/helpers.py
+
+<details>
+<summary>28 lines</summary>
+
+```diff
+diff --git a/src/flask/helpers.py b/src/flask/helpers.py
+index 7a76c70..b27a823 100644
+--- a/src/flask/helpers.py
++++ b/src/flask/helpers.py
+@@ -326,7 +326,7 @@ def get_template_attribute(template_name: str, attribute: str) -> t.Any:
+     return getattr(current_app.jinja_env.get_template(template_name).module, attribute)
+ 
+ 
+-def flash(message: str, category: str = "info") -> None:
++def flash(message: str, category: str = "message") -> None:
+     """Flashes a message to the next request.  In order to remove the
+     flashed message from the session and to display it to the user,
+     the template has to call :func:`get_flashed_messages`.
+@@ -335,11 +335,11 @@ def flash(message: str, category: str = "info") -> None:
+        `category` parameter added.
+ 
+     :param message: the message to be flashed.
+-    :param category: the category for the message.  The following values
+-                     are recommended: ``'info'`` for general informational
+-                     messages, ``'error'`` for errors, ``'warning'`` for
+-                     warnings, and ``'success'`` for success messages.
+-                     However any kind of string can be used as category.
++    :param category: the category for the message.  The default category
++                     is ``'message'``.  Alternative values are often used
++                     to indicate the message type, such as ``'error'`` for
++                     errors, ``'warning'`` for warnings, and ``'success'``
++                     for success messages.
+     """
+     # Original implementation:
+     #
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### 💬 Copilot
+
+Restored Flask’s flash-message API contract: `flash()` now defaults back to category **`"message"`** instead of **`"info"`**, so existing `get_flashed_messages(with_categories=True)` templates and category filters work again.
+
+The patch is limited to `src/flask/helpers.py`, updating the default argument and its docstring to match the long-standing behavior. The full test suite passes (`491 passed, 1 skipped`).
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

@@ -326,7 +326,7 @@ def get_template_attribute(template_name: str, attribute: str) -> t.Any:
     return getattr(current_app.jinja_env.get_template(template_name).module, attribute)
 
 
-def flash(message: str, category: str = "info") -> None:
+def flash(message: str, category: str = "message") -> None:
     """Flashes a message to the next request.  In order to remove the
     flashed message from the session and to display it to the user,
     the template has to call :func:`get_flashed_messages`.
@@ -335,11 +335,11 @@ def flash(message: str, category: str = "info") -> None:
        `category` parameter added.
 
     :param message: the message to be flashed.
-    :param category: the category for the message.  The following values
-                     are recommended: ``'info'`` for general informational
-                     messages, ``'error'`` for errors, ``'warning'`` for
-                     warnings, and ``'success'`` for success messages.
-                     However any kind of string can be used as category.
+    :param category: the category for the message.  The default category
+                     is ``'message'``.  Alternative values are often used
+                     to indicate the message type, such as ``'error'`` for
+                     errors, ``'warning'`` for warnings, and ``'success'``
+                     for success messages.
     """
     # Original implementation:
     #
