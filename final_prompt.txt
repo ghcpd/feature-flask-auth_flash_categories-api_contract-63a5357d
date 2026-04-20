@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_claude-sonnet-4.6_fqxk2t36/repo  (read & edit files here)
+- Docker container: bugbash-556f4456  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Flash messages lost their default category after upgrading
+
+I just upgraded Flask to the latest version and my app's notification banner is completely broken. I use flash messages throughout my app, and I have template logic that shows different styling depending on the message category. Something like this in my Jinja template:
+
+```html
+{% for category, message in get_flashed_messages(with_categories=true) %}
+  {% if category == 'message' %}
+    <div class="alert alert-info">{{ message }}</div>
+  {% elif category == 'error' %}
+    <div class="alert alert-danger">{{ message }}</div>
+  {% endif %}
+{% endfor %}
+```
+
+Before upgrading, when I flashed something without specifying a category (just `flash('Something happened')`) it would show up with the category `message` and my template would render it properly in the blue info box. Now after upgrading, those messages just disappear — the template doesn't render them at all because the category doesn't match `'message'` anymore.
+
+I added some debug logging and it looks like the category is coming back as `info` instead of `message`. I haven't changed any of my code, only upgraded Flask.
+
+My app has been running on Flask for about two years and this has always worked fine. I'm running Python 3.11 on Ubuntu 22.04. I'm wondering if maybe this is some kind of compatibility issue with a newer version of Werkzeug or Jinja2? Or maybe the session serialization format changed and it's reading old session data wrong?
+
+This is a pretty big deal for us since we have flash messages on almost every form submission and none of them render correctly anymore. Our customers are complaining that confirmation messages after submitting forms don't show up.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-556f4456 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_claude-sonnet-4.6_fqxk2t36/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-556f4456 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_claude-sonnet-4.6_fqxk2t36/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_claude-sonnet-4.6_fqxk2t36/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-556f4456 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-auth_flash_categories-api_contract-63a5357d_claude-sonnet-4.6_fqxk2t36/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
